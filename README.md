@@ -1,5 +1,9 @@
 # Site de negócio local — Padaria Pão Dourado (exemplo)
 
+[![CI](https://github.com/0lucasf/site-negocio-local/actions/workflows/ci.yml/badge.svg)](https://github.com/0lucasf/site-negocio-local/actions/workflows/ci.yml)
+
+**Demo online:** https://0lucasf.github.io/site-negocio-local/
+
 Site institucional rápido de um negócio local, feito para carregar instantâneo
 no celular de quem procura o telefone, o horário e o preço — sem framework,
 sem build e sem nenhuma dependência.
@@ -8,6 +12,11 @@ sem build e sem nenhuma dependência.
 > depoimentos e telefone são de exemplo, criados para este projeto de
 > portfólio. O número de WhatsApp no código (`5587999990000`) é um número de
 > exemplo para ser trocado — não é o número de ninguém.
+
+![Página inicial da Padaria Pão Dourado (negócio fictício)](docs/screenshot.png)
+
+*Captura real da página inicial rodando localmente; negócio e dados são
+fictícios.*
 
 ## O problema
 
@@ -60,7 +69,8 @@ Precisa só do Node (sem instalar nada):
 npm test
 ```
 
-A suíte (`testes/contato.test.js`, com `node:test`) cobre a lógica pura:
+São 34 testes. A suíte (`testes/contato.test.js`, com `node:test`), também
+rodada no CI do GitHub Actions a cada push, cobre a lógica pura:
 validação de telefone brasileiro (com/sem máscara, DDD, fixo e celular),
 máscara progressiva, limites de nome e mensagem, montagem dos links de
 WhatsApp/e-mail com texto codificado, honeypot, aberto/fechado nos horários
@@ -80,6 +90,32 @@ cópia das mensagens salvas (limite e armazenamento corrompido).
    `<option>` do `index.html` (manter os dois iguais).
 5. Publique os arquivos em qualquer hospedagem estática (GitHub Pages,
    Netlify, hospedagem comum) — não precisa de servidor de aplicação.
+
+## Arquitetura
+
+- `index.html` — conteúdo e estrutura semântica das seções.
+- `css/estilo.css` — visual responsivo, celular primeiro.
+- `js/contato.js` — lógica pura testável: validação e máscara de telefone,
+  montagem dos links de WhatsApp/e-mail, horários e aberto/fechado, e as
+  constantes que um negócio real troca (`NUMERO_WHATSAPP`, `EMAIL_CONTATO`,
+  `HORARIOS`, `ASSUNTOS`).
+- `js/app.js` — liga a lógica à página: formulário, erros por campo,
+  indicador de aberto/fechado e cópias salvas neste navegador.
+
+Não há backend, banco nem variável de ambiente: é site estático, publicado
+no GitHub Pages. As únicas "configurações" são as constantes de
+`js/contato.js` listadas em *Como adaptar para um negócio real*.
+
+## Roteiro manual de conferência
+
+1. Abra a demo (link no topo): confira o indicador "Aberto agora /
+   Fechado agora" contra a tabela de horários.
+2. Preencha o formulário com um telefone inválido: o erro aparece no
+   campo, em português, sem apagar o que foi digitado.
+3. Preencha certo e envie: abre o WhatsApp com a mensagem montada (número
+   de exemplo) e a cópia fica salva na seção de mensagens deste navegador.
+4. Redimensione para largura de celular: o layout empilha e o botão de
+   WhatsApp continua alcançável.
 
 ## Decisões
 
@@ -106,10 +142,16 @@ cópia das mensagens salvas (limite e armazenamento corrompido).
   do navegador apaga; outro aparelho não vê).
 - O indicador de aberto/fechado usa o relógio do aparelho do visitante; se o
   relógio estiver errado (ou em outro fuso), o indicador erra junto.
-- Performance foi medida por tamanho de arquivo e requisições locais; **não
-  foi rodado Lighthouse** (sem navegador headless no ambiente de
-  desenvolvimento) e o visual **não foi conferido em navegador real** — a
-  lógica e o formulário foram exercitados por testes automatizados e por um
-  DOM simulado.
+- Performance foi medida por tamanho de arquivo e requisições locais;
+  **não foi rodado Lighthouse**. O visual foi conferido em navegador
+  headless (a captura acima) e a demo está no GitHub Pages, mas não houve
+  teste em aparelho físico.
 - A validação de telefone confere formato (DDD, 9 dígitos do celular, início
   do fixo), não se o número existe ou tem WhatsApp.
+
+## Licença e autoria
+
+Projeto de portfólio de Lucas França. Este repositório ainda não tem um
+arquivo de licença definido; sem licença, o padrão do GitHub é que todos
+os direitos ficam reservados ao autor — ou seja, dá para ler e estudar o
+código, mas não reutilizar em outro projeto sem permissão.
