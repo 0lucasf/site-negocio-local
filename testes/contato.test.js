@@ -298,3 +298,15 @@ test('envio com HTML no nome vai como texto codificado no link', () => {
   assert.ok(!r.linkWhatsApp.includes('<script>'));
   assert.ok(r.linkWhatsApp.includes(encodeURIComponent('<script>')));
 });
+
+// Homologação 31/12/2026: DDD dentro da faixa 11-99 mas inexistente.
+test('DDD inexistente (20, 23, 30, 52, 72, 90) é recusado', () => {
+  for (const ddd of ['20', '23', '30', '52', '72', '90']) {
+    const r = validarTelefone(`(${ddd}) 99999-1234`);
+    assert.equal(r.ok, false, `DDD ${ddd} deveria ser recusado`);
+  }
+  // E os extremos reais continuam aceitos.
+  assert.equal(validarTelefone('(11) 99999-1234').ok, true);
+  assert.equal(validarTelefone('(99) 99999-1234').ok, true);
+  assert.equal(validarTelefone('(87) 99999-1234').ok, true);
+});

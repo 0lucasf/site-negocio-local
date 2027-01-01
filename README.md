@@ -69,7 +69,7 @@ Precisa só do Node (sem instalar nada):
 npm test
 ```
 
-São 34 testes. A suíte (`testes/contato.test.js`, com `node:test`), também
+São 35 testes. A suíte (`testes/contato.test.js`, com `node:test`), também
 rodada no CI do GitHub Actions a cada push, cobre a lógica pura:
 validação de telefone brasileiro (com/sem máscara, DDD, fixo e celular),
 máscara progressiva, limites de nome e mensagem, montagem dos links de

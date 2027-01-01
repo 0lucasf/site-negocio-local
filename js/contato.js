@@ -68,13 +68,29 @@ export function validarNome(nome) {
   return { ok: true, valor: limpo };
 }
 
+// Os 67 DDDs que existem no Brasil (plano de numeração da Anatel).
+// Faixa 11-99 não basta: 20, 23, 30, 52, 72, 90 etc. não são DDD de
+// lugar nenhum, e telefone com DDD inventado é retorno impossível
+// para o negócio.
+const DDDS_VALIDOS = new Set([
+  11, 12, 13, 14, 15, 16, 17, 18, 19,
+  21, 22, 24, 27, 28,
+  31, 32, 33, 34, 35, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48, 49,
+  51, 53, 54, 55,
+  61, 62, 63, 64, 65, 66, 67, 68, 69,
+  71, 73, 74, 75, 77, 79,
+  81, 82, 83, 84, 85, 86, 87, 88, 89,
+  91, 92, 93, 94, 95, 96, 97, 98, 99,
+]);
+
 export function validarTelefone(telefone) {
   const digitos = semCodigoPais(apenasDigitos(telefone));
   if (digitos.length !== 10 && digitos.length !== 11) {
     return { ok: false, erro: 'Informe um telefone com DDD, por exemplo (87) 99999-0000.' };
   }
   const ddd = Number(digitos.slice(0, 2));
-  if (ddd < 11 || ddd > 99) {
+  if (!DDDS_VALIDOS.has(ddd)) {
     return { ok: false, erro: 'O DDD não parece válido. Confira o número.' };
   }
   const numero = digitos.slice(2);
